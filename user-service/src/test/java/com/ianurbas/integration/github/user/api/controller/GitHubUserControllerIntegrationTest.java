@@ -44,9 +44,6 @@ public class GitHubUserControllerIntegrationTest {
 
     private static final String EXPECTED_USER_PROFILE_RESPONSE_CREATED_AT = "Tue, 25 Jan 2011 18:44:36 GMT";
 
-    @Value("${github.api.base-url}")
-    private String baseUrl;
-
     @LocalServerPort
     private int port;
 
@@ -67,7 +64,7 @@ public class GitHubUserControllerIntegrationTest {
     @BeforeEach
     void setUp() {
         restClient = restClientBuilder
-                .baseUrl(String.format("%s:%d", baseUrl, port))
+                .baseUrl(String.format("http://localhost:%d", port))
                 .build();
     }
 
