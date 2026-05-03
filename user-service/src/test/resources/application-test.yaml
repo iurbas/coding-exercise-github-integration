@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: github-integration-user-service
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+github:
+  api:
+    base-url: "http://localhost"
+    users:
+      username:
+        uri: "/users/{username}"
+        repos:
+          uri: "/users/{username}/repos"
