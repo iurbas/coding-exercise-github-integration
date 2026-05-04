@@ -6,6 +6,7 @@ import com.ianurbas.integration.github.user.infrastructure.client.GitHubApiClien
 import com.ianurbas.integration.github.user.infrastructure.dto.GitHubPublicUserApiResponseDto;
 import com.ianurbas.integration.github.user.infrastructure.mapper.GitHubUserMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -16,6 +17,7 @@ public class GitHubUserGatewayImpl implements GitHubUserGateway {
     private final GitHubUserMapper gitHubUserMapper;
 
     @Override
+    @Cacheable(value = "users", key = "#username")
     public GitHubUser getGitHubUserByUsername(String username) {
         GitHubPublicUserApiResponseDto gitHubPublicUserApiResponseDto = gitHubApiClient.getUserByUsername(username);
         return gitHubUserMapper.toGitHubUser(gitHubPublicUserApiResponseDto);

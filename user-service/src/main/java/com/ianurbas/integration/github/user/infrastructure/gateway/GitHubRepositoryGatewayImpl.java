@@ -6,6 +6,7 @@ import com.ianurbas.integration.github.user.infrastructure.client.GitHubApiClien
 import com.ianurbas.integration.github.user.infrastructure.dto.GitHubMinimalRepositoryApiResponseDto;
 import com.ianurbas.integration.github.user.infrastructure.mapper.GitHubRepositoryMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -18,6 +19,7 @@ public class GitHubRepositoryGatewayImpl implements GitHubRepositoryGateway {
     private final GitHubRepositoryMapper gitHubRepositoryMapper;
 
     @Override
+    @Cacheable(value = "repositories", key = "#username")
     public List<GitHubRepository> getGitHubRepositoryListByUsername(String username) {
         List<GitHubMinimalRepositoryApiResponseDto> gitHubMinimalRepositoryApiResponseDtoList = gitHubApiClient.getRepositoryListByUsername(username);
         return gitHubRepositoryMapper.toGitHubRepositoryList(gitHubMinimalRepositoryApiResponseDtoList);
