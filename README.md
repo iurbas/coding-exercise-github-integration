@@ -96,6 +96,12 @@ Lombok and MapStruct were utilized to reduce boilerplate code whenever possible.
 
 Due to time constraints, there is still a fair amount of work needed for this service to be "production ready":
 
+### Documentation
+
+OpenAPI should be used to generate documentation for the rest client interface.
+
+Javadoc needs to be added to all interface and service methods.
+
 ### Api Versioning
 
 The current User Service API is unversioned, which will complicate making any API changes down-the-line.
