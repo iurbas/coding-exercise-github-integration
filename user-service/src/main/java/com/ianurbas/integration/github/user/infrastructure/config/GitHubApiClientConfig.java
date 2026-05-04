@@ -1,5 +1,6 @@
-package com.ianurbas.integration.github.config;
+package com.ianurbas.integration.github.user.infrastructure.config;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,7 +13,8 @@ public class GitHubApiClientConfig {
     private String baseUrl;
 
     @Bean
-    RestClient gitHubRestClient(RestClient.Builder restClientBuilder) {
+    @Qualifier("gitHubApiRestClient")
+    RestClient gitHubApiRestClient(RestClient.Builder restClientBuilder) {
         return restClientBuilder
                 .baseUrl(baseUrl)
                 .build();
