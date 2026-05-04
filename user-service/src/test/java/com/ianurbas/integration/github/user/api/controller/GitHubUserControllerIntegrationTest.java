@@ -1,17 +1,15 @@
 package com.ianurbas.integration.github.user.api.controller;
 
-import com.ianurbas.integration.github.client.GitHubApiClient;
 import com.ianurbas.integration.github.user.api.dto.GitHubUserProfileResponseDto;
+import com.ianurbas.integration.github.user.infrastructure.client.GitHubApiClient;
 import com.ianurbas.integration.github.user.infrastructure.dto.GitHubMinimalRepositoryApiResponseDto;
 import com.ianurbas.integration.github.user.infrastructure.dto.GitHubPublicUserApiResponseDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -47,12 +45,6 @@ public class GitHubUserControllerIntegrationTest {
     @LocalServerPort
     private int port;
 
-    @Value("${github.api.users.username.uri}")
-    private String userUri;
-
-    @Value("${github.api.users.username.repos.uri}")
-    private String userRepositoryListUri;
-
     @MockitoBean
     private GitHubApiClient gitHubApiClient;
 
@@ -84,9 +76,9 @@ public class GitHubUserControllerIntegrationTest {
                 .url(GITHUB_API_REPOSITORY_LIST_RESPONSE_REPOSITORY_URL)
                 .build();
 
-        when(gitHubApiClient.get(userUri, GitHubPublicUserApiResponseDto.class, GITHUB_API_USER_RESPONSE_LOGIN))
+        when(gitHubApiClient.getUserByUsername(GITHUB_API_USER_RESPONSE_LOGIN))
                 .thenReturn(gitHubPublicUserApiResponseDto);
-        when(gitHubApiClient.get(userRepositoryListUri, new ParameterizedTypeReference<List<GitHubMinimalRepositoryApiResponseDto>>() {}, GITHUB_API_USER_RESPONSE_LOGIN))
+        when(gitHubApiClient.getRepositoryListByUsername(GITHUB_API_USER_RESPONSE_LOGIN))
                 .thenReturn(List.of(gitHubMinimalRepositoryApiResponseDto));
 
         String gitHubUserProfileUri = String.format("/api/github/users/%s/profile", GITHUB_API_USER_RESPONSE_LOGIN);

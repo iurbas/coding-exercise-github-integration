@@ -5,10 +5,9 @@ plugins {
 }
 
 dependencies {
-    implementation project(':common')
-
     // Spring Boot
     implementation 'org.springframework.boot:spring-boot-starter-restclient'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
 
     // MapStruct
     implementation 'org.mapstruct:mapstruct:1.6.3'
