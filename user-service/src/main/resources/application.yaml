@@ -1,8 +1,26 @@
 spring:
   application:
     name: github-integration-user-service
+  cache:
+    type: caffeine
+    cache-names:
+      - users
+      - repositories
+    caffeine:
+      spec: maximumSize=1000,expireAfterWrite=300s,recordStats
   jackson:
     property-naming-strategy: SNAKE_CASE
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "caches,health,info,metrics"
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    enable:
+      cache: true
 github:
   api:
     base-url: "https://api.github.com"
