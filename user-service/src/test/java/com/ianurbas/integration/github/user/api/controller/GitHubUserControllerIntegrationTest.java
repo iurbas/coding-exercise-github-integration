@@ -1,6 +1,8 @@
 package com.ianurbas.integration.github.user.api.controller;
 
+import com.ianurbas.integration.github.user.api.dto.ExceptionResponseDto;
 import com.ianurbas.integration.github.user.api.dto.GitHubUserProfileResponseDto;
+import com.ianurbas.integration.github.user.domain.exception.GitHubUserNotFoundException;
 import com.ianurbas.integration.github.user.infrastructure.client.GitHubApiClient;
 import com.ianurbas.integration.github.user.infrastructure.dto.GitHubMinimalRepositoryApiResponseDto;
 import com.ianurbas.integration.github.user.infrastructure.dto.GitHubPublicUserApiResponseDto;
@@ -15,14 +17,17 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -62,24 +67,8 @@ public class GitHubUserControllerIntegrationTest {
 
     @Test
     void getGitHubUserProfileByUsername_responseMatchesExample() {
-        GitHubPublicUserApiResponseDto gitHubPublicUserApiResponseDto = GitHubPublicUserApiResponseDto.builder()
-                .login(GITHUB_API_USER_RESPONSE_LOGIN)
-                .name(GITHUB_API_USER_RESPONSE_NAME)
-                .avatarUrl(GITHUB_API_USER_RESPONSE_AVATAR_URL)
-                .location(GITHUB_API_USER_RESPONSE_LOCATION)
-                .email(null)
-                .url(GITHUB_API_USER_RESPONSE_URL)
-                .createdAt(GITHUB_API_USER_RESPONSE_CREATED_AT)
-                .build();
-        GitHubMinimalRepositoryApiResponseDto gitHubMinimalRepositoryApiResponseDto = GitHubMinimalRepositoryApiResponseDto.builder()
-                .name(GITHUB_API_REPOSITORY_LIST_RESPONSE_REPOSITORY_NAME)
-                .url(GITHUB_API_REPOSITORY_LIST_RESPONSE_REPOSITORY_URL)
-                .build();
-
-        when(gitHubApiClient.getUserByUsername(GITHUB_API_USER_RESPONSE_LOGIN))
-                .thenReturn(gitHubPublicUserApiResponseDto);
-        when(gitHubApiClient.getRepositoryListByUsername(GITHUB_API_USER_RESPONSE_LOGIN))
-                .thenReturn(List.of(gitHubMinimalRepositoryApiResponseDto));
+        mockGitHubApiUserResponse();
+        mockGitHubApiUserRepositoryListResponse();
 
         String gitHubUserProfileUri = String.format("/api/github/users/%s/profile", GITHUB_API_USER_RESPONSE_LOGIN);
         ResponseEntity<GitHubUserProfileResponseDto> responseEntity = restClient.get()
@@ -111,5 +100,47 @@ public class GitHubUserControllerIntegrationTest {
                 () -> assertEquals(GITHUB_API_REPOSITORY_LIST_RESPONSE_REPOSITORY_NAME, boysenberryGitHubUserProfileRepoResponseDto.name()),
                 () -> assertEquals(GITHUB_API_REPOSITORY_LIST_RESPONSE_REPOSITORY_URL, boysenberryGitHubUserProfileRepoResponseDto.url())
         );
+    }
+
+    private void mockGitHubApiUserResponse() {
+        GitHubPublicUserApiResponseDto gitHubPublicUserApiResponseDto = GitHubPublicUserApiResponseDto.builder()
+                .login(GITHUB_API_USER_RESPONSE_LOGIN)
+                .name(GITHUB_API_USER_RESPONSE_NAME)
+                .avatarUrl(GITHUB_API_USER_RESPONSE_AVATAR_URL)
+                .location(GITHUB_API_USER_RESPONSE_LOCATION)
+                .email(null)
+                .url(GITHUB_API_USER_RESPONSE_URL)
+                .createdAt(GITHUB_API_USER_RESPONSE_CREATED_AT)
+                .build();
+        when(gitHubApiClient.getUserByUsername(GITHUB_API_USER_RESPONSE_LOGIN))
+                .thenReturn(gitHubPublicUserApiResponseDto);
+    }
+
+    private void mockGitHubApiUserRepositoryListResponse() {
+        GitHubMinimalRepositoryApiResponseDto gitHubMinimalRepositoryApiResponseDto = GitHubMinimalRepositoryApiResponseDto.builder()
+                .name(GITHUB_API_REPOSITORY_LIST_RESPONSE_REPOSITORY_NAME)
+                .url(GITHUB_API_REPOSITORY_LIST_RESPONSE_REPOSITORY_URL)
+                .build();
+        when(gitHubApiClient.getRepositoryListByUsername(GITHUB_API_USER_RESPONSE_LOGIN))
+                .thenReturn(List.of(gitHubMinimalRepositoryApiResponseDto));
+    }
+
+    @Test
+    void getGitHubUserProfileByUsername_notFound() {
+        String notFoundUsername = UUID.randomUUID().toString();
+        String exceptionMessage = UUID.randomUUID().toString();
+        when(gitHubApiClient.getUserByUsername(notFoundUsername))
+                .thenThrow(new GitHubUserNotFoundException(exceptionMessage));
+
+        String gitHubUserProfileUri = String.format("/api/github/users/%s/profile", notFoundUsername);
+        HttpClientErrorException.NotFound exception = assertThrows(HttpClientErrorException.NotFound.class, () -> restClient.get()
+                .uri(gitHubUserProfileUri)
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .toEntity(GitHubUserProfileResponseDto.class));
+
+        ExceptionResponseDto exceptionResponseDto = exception.getResponseBodyAs(ExceptionResponseDto.class);
+        assertNotNull(exceptionResponseDto);
+        assertEquals(exceptionMessage, exceptionResponseDto.message());
     }
 }
